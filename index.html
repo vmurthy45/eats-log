@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eats Log</title>
+<meta name="description" content="Personal restaurant tracker — log visits, rate places, keep a want-to-try list.">
+<meta name="theme-color" content="#c25200">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Eats Log">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <h1><span class="logo" aria-hidden="true"></span>Eats Log</h1>
+    <button id="themeBtn" class="icon-btn" title="Theme" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <main id="main">
+
+    <!-- LOG / EDIT -->
+    <section id="tab-log" class="tab" hidden>
+      <h2 id="logTitle">Log a visit</h2>
+      <form id="logForm" autocomplete="off">
+        <div class="field">
+          <label for="pName">Place</label>
+          <input type="text" id="pName" list="nameList" placeholder="e.g. Ramen Takara" required enterkeyhint="next">
+          <datalist id="nameList"></datalist>
+          <div class="hint rewatch" id="revisitHint" hidden></div>
+        </div>
+        <div class="field">
+          <label for="pDate">Visited on</label>
+          <input type="date" id="pDate" required>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="pVig">Vig ordered <small>(optional)</small></label>
+            <input type="text" id="pVig" placeholder="e.g. Tonkotsu ramen">
+          </div>
+          <div class="field">
+            <label for="pMinjoo">Minjoo ordered <small>(optional)</small></label>
+            <input type="text" id="pMinjoo" placeholder="e.g. Karaage don">
+          </div>
+        </div>
+        <div class="field">
+          <label id="starLabel">Rating <small>(optional — tap again to clear)</small></label>
+          <div class="stars" role="radiogroup" aria-labelledby="starLabel" id="starSeg">
+            <button type="button" data-v="1" role="radio" aria-label="1 star">★</button>
+            <button type="button" data-v="2" role="radio" aria-label="2 stars">★</button>
+            <button type="button" data-v="3" role="radio" aria-label="3 stars">★</button>
+            <button type="button" data-v="4" role="radio" aria-label="4 stars">★</button>
+            <button type="button" data-v="5" role="radio" aria-label="5 stars">★</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pCuisine">Cuisine <small>(optional)</small></label>
+          <select id="pCuisine">
+            <option value="">Select cuisine…</option>
+            <option>American</option>
+            <option>BBQ</option>
+            <option>Burgers</option>
+            <option>Café / Brunch</option>
+            <option>Chinese</option>
+            <option>Dessert</option>
+            <option>Fast food</option>
+            <option>Fish &amp; chips</option>
+            <option>Fried chicken</option>
+            <option>Indian</option>
+            <option>Italian</option>
+            <option>Japanese</option>
+            <option>Korean</option>
+            <option>Malaysian</option>
+            <option>Mexican</option>
+            <option>Middle Eastern</option>
+            <option>Pizza</option>
+            <option>Seafood</option>
+            <option>Thai</option>
+            <option>Vietnamese</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field" id="notesField" hidden>
+          <label for="pNotes">Notes</label>
+          <textarea id="pNotes" rows="3" placeholder="Thoughts, who with, what to get next time…"></textarea>
+        </div>
+        <button type="button" class="linkish" id="notesToggle">＋ Add notes</button>
+
+        <div class="edit-extra" id="editExtra" hidden>
+          <div class="row2">
+            <div class="field">
+              <label for="eFirst">First visited</label>
+              <input type="date" id="eFirst">
+            </div>
+            <div class="field">
+              <label for="eTimes">Times visited</label>
+              <input type="number" id="eTimes" inputmode="numeric" min="1" step="1">
+            </div>
+          </div>
+          <div class="hint" id="visitLogHint"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary" id="saveBtn">Save</button>
+          <button type="button" class="btn" id="cancelEditBtn" hidden>Cancel</button>
+          <button type="button" class="btn danger" id="deleteBtn" hidden>Delete</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PLACES -->
+    <section id="tab-places" class="tab" hidden>
+      <h2>Places</h2>
+      <div class="field search-field">
+        <input type="search" id="searchBox" placeholder="Search places…">
+      </div>
+      <div class="filters tight" id="yearFilters" role="tablist" aria-label="Year visited"></div>
+      <div class="filters tight" id="cuisineFilters" role="tablist" aria-label="Cuisine"></div>
+      <div class="filters tight" id="ratingFilters" role="tablist" aria-label="Rating"></div>
+      <div class="hint" id="placesSummary"></div>
+      <div id="placesList"></div>
+    </section>
+
+    <!-- WANT TO TRY -->
+    <section id="tab-want" class="tab" hidden>
+      <h2>Want to try</h2>
+      <form id="wtForm" class="wl-add" autocomplete="off">
+        <input type="text" id="wtName" placeholder="Place you want to try…" required>
+        <button type="submit" class="btn primary">Add</button>
+      </form>
+      <div class="hint" id="wtSummary"></div>
+      <div id="wtList"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dash" class="tab" hidden>
+      <div class="filters" id="rangeChips" role="tablist" aria-label="Time range"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="card chart-card">
+        <h3>Eating out <span class="sub" id="visitsSub">visits logged per month</span></h3>
+        <div class="chart" id="chartVisits"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>Ratings <span class="sub" id="ratingsSub">how you rated the places in this range</span></h3>
+        <div class="chart" id="chartRatings"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>Cuisines <span class="sub" id="cuisinesSub">what you ate · number of places</span></h3>
+        <div class="chart" id="chartCuisines"></div>
+      </div>
+      <div class="card" id="insightsCard">
+        <h3>Insights</h3>
+        <ul class="insights" id="insightsList"></ul>
+      </div>
+    </section>
+
+    <!-- DATA -->
+    <section id="tab-data" class="tab" hidden>
+      <h2>Data</h2>
+      <div class="card">
+        <h3>Backup &amp; export</h3>
+        <p class="hint" id="dataSummary"></p>
+        <div class="stack">
+          <button class="btn primary" id="exportBtn">Download CSV</button>
+          <button class="btn" id="shareBtn" hidden>Share CSV (save to OneDrive)</button>
+        </div>
+        <p class="hint">Tip: on your phone, <em>Share CSV</em> lets you save straight into OneDrive. Your data lives on this device — export now and then so a lost phone never means lost history.</p>
+      </div>
+      <div class="card">
+        <h3>Import</h3>
+        <p class="hint">Restore from an Eats Log CSV (replaces current data).</p>
+        <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+        <button class="btn" id="importBtn">Import CSV…</button>
+      </div>
+      <div class="card">
+        <h3>Danger zone</h3>
+        <div class="stack">
+          <button class="btn danger" id="wipeBtn">Erase all data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button data-tab="log" class="on"><span class="ic">＋</span>Log</button>
+    <button data-tab="places"><span class="ic">≡</span>Places</button>
+    <button data-tab="want"><span class="ic">☆</span>Want to try</button>
+    <button data-tab="dash"><span class="ic">◔</span>Dashboard</button>
+    <button data-tab="data"><span class="ic">⇅</span>Data</button>
+  </nav>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
